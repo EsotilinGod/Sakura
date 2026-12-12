@@ -35,7 +35,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
+      - name: Clone test branch and verify commit
+        run: |
+          git clone --depth=1 --single-branch --branch nier-mali-test "https://github.com/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Init submodules
         run: |
