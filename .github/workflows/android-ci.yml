@@ -97,6 +97,11 @@ jobs:
           done
           exit 1
 
+      - name: Check Optimized Kotlin before native compilation
+        if: github.event_name == 'push' || contains(inputs.flavors, 'assembleOptimizedRelease')
+        working-directory: src/android
+        run: ./gradlew :app:compileOptimizedReleaseKotlin --stacktrace
+
       - name: Build APKs
         working-directory: src/android
         run: ./gradlew ${{ inputs.flavors || 'assembleOptimizedRelease' }} --stacktrace

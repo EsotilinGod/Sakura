@@ -2770,7 +2770,6 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         // native thread has actually exited, instead of spawning a second run thread.
         private var pendingStart = false
         private var pendingProgramIndex = 0
-        private var pendingFrontendInitiated = true
 
         // Bumped on every spawn/stop initiation; watchers capture it and bail out if a
         // newer transition superseded them.
@@ -2822,7 +2821,11 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
          * to settle STOPPING -> STOPPED and replay any deferred start.
          */
         private fun watchEmulationThreadExitLocked() {
-            if (stopWatcherActive || !::emulationThread.isInitialized) {
+            if (!::emulationThread.isInitialized) {
+                state = State.STOPPED
+                return
+            }
+            if (stopWatcherActive) {
                 return
             }
             val threadToJoin = emulationThread
@@ -2837,10 +2840,10 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                             return@post
                         }
                         surfaceSentToNative = false
+                        state = State.STOPPED
                         if (pendingStart) {
-                            startEmulationLocked(pendingProgramIndex, pendingFrontendInitiated)
-                        } else {
-                            state = State.STOPPED
+                            pendingStart = false
+                            runWithValidSurface(pendingProgramIndex)
                         }
                     }
                 }
@@ -2870,7 +2873,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         @Synchronized
         fun run(isActivityRecreated: Boolean, programIndex: Int = 0) {
             if (isActivityRecreated) {
-                if (NativeLibrary.isRunning()) {
+                if (state != State.STOPPING && NativeLibrary.isRunning()) {
                     state = State.PAUSED
                 }
             } else {
@@ -2985,6 +2988,10 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             }
 
             when (state) {
+                State.STOPPING -> {
+                    if (!pendingStart || programIndex != 0) pendingProgramIndex = programIndex
+                    pendingStart = true
+                }
                 State.STOPPED -> {
                     NativeLibrary.surfaceChanged(currentSurface)
                     emulationThread = Thread({
@@ -3007,7 +3014,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         }
 
         private enum class State {
-            STOPPED, RUNNING, PAUSED
+            STOPPED, RUNNING, PAUSED, STOPPING
         }
     }
 
