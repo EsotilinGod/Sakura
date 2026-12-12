@@ -74,6 +74,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build glslang-tools
 
+      - name: Configure Android SDK and sdkmanager
+        uses: android-actions/setup-android@v3
+
       - name: Install Android toolchain
         run: sdkmanager "platforms;android-36" "ndk;28.2.13676358" "cmake;3.31.6"
 
