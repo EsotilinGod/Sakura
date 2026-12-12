@@ -6,7 +6,7 @@ on:
       flavors:
         description: 'Gradle tasks to run'
         required: false
-        default: 'assembleMainlineRelease'
+        default: 'assembleOptimizedRelease'
         type: choice
         options:
           - assembleMainlineRelease
@@ -15,7 +15,7 @@ on:
           - 'assembleMainlineRelease assembleLegacyRelease'
           - 'assembleMainlineRelease assembleOptimizedRelease assembleLegacyRelease'
   push:
-    branches: [main]
+    branches: [nier-mali-test]
     paths:
       - 'src/**'
       - 'CMakeLists.txt'
@@ -71,6 +71,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build glslang-tools
 
+      - name: Install Android toolchain
+        run: sdkmanager "platforms;android-36" "ndk;28.2.13676358" "cmake;3.31.6"
+
       - name: Warm Gradle wrapper
         working-directory: src/android
         run: |
@@ -88,7 +91,7 @@ jobs:
 
       - name: Build APKs
         working-directory: src/android
-        run: ./gradlew ${{ inputs.flavors || 'assembleMainlineRelease' }} --stacktrace
+        run: ./gradlew ${{ inputs.flavors || 'assembleOptimizedRelease' }} --stacktrace
 
       - name: Collect APKs
         if: always()
@@ -103,5 +106,5 @@ jobs:
         with:
           name: android-apk-${{ github.run_number }}
           path: _pkg/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14

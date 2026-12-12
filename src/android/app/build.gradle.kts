@@ -177,7 +177,7 @@ android {
             signingConfig = if (keystoreFile != null) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("default")
+                signingConfigs.getByName("debug")
             }
 
             if (isNightly) {
@@ -204,7 +204,7 @@ android {
         // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
         register("relWithDebInfo") {
             isDefault = true
-            signingConfig = signingConfigs.getByName("default")
+            signingConfig = signingConfigs.getByName("debug")
             isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -221,7 +221,7 @@ android {
         // Signed by debug key disallowing distribution on Play Store.
         // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
         debug {
-            signingConfig = signingConfigs.getByName("default")
+            signingConfig = signingConfigs.getByName("debug")
             isDebuggable = true
             isJniDebuggable = true
             versionNameSuffix = "-debug"
@@ -249,9 +249,9 @@ android {
 
         create("optimized") {
             dimension = "version"
-            manifestPlaceholders += mapOf("appNameBase" to "Sakura Optimized")
-            resValue("string", "app_name_suffixed", "Sakura Optimized")
-            applicationId = "org.suyu.suyu_emu.optimized"
+            manifestPlaceholders += mapOf("appNameBase" to "Sakura NieR Test")
+            resValue("string", "app_name_suffixed", "Sakura NieR Test")
+            applicationId = "org.suyu.suyu_emu.optimized.niertest"
 
             externalNativeBuild {
                 cmake {

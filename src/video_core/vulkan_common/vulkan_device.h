@@ -1091,7 +1091,7 @@ FN_MAX_LIMIT_LIST
                properties.properties.vendorID == 0x13B5;
     }
 
-    /// True on ARM Mali drivers before r45 (e.g. MTK's r44p1, documented in MaliBridge issue #72):
+    /// Test build: skip automatic emulation on r44 only. Earlier ARM Mali drivers (e.g. MTK's r44p1, documented in MaliBridge issue #72):
     /// hardware depth-compare sampling misbehaves and raw reads of compare-op samplers return 0.0.
     /// Both the shader profile (vk_pipeline_cache.cpp) and the descriptor binding
     /// (pipeline_helper.h) must agree on this, so it lives here.
@@ -1100,7 +1100,7 @@ FN_MAX_LIMIT_LIST
         // match the ARM proprietary driver: Mesa PanVK also runs on Mali (vendorID 0x13B5)
         // but reports a Mesa driver version (< 45), which would false-trigger here.
         return properties.driver.driverID == VK_DRIVER_ID_ARM_PROPRIETARY &&
-               VK_VERSION_MAJOR(properties.properties.driverVersion) < 45;
+               VK_VERSION_MAJOR(properties.properties.driverVersion) < 44;
     }
 
     bool IsMoltenVK() const noexcept {

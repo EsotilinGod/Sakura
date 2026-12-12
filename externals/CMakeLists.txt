@@ -497,5 +497,15 @@ if (YUZU_ENABLE_MIMALLOC)
     set(MI_BUILD_SHARED OFF CACHE BOOL "" FORCE)
     set(MI_BUILD_OBJECT OFF CACHE BOOL "" FORCE)
     set(MI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-    add_subdirectory(mimalloc)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/mimalloc/CMakeLists.txt")
+        add_subdirectory(mimalloc)
+    else()
+        # The recovered source tree has no gitlink for the Optimized allocator.
+        include(FetchContent)
+        FetchContent_Declare(mimalloc
+            GIT_REPOSITORY https://github.com/microsoft/mimalloc.git
+            GIT_TAG 8c532c32c3c96e5ba1f2283e032f69ead8add00f # v2.1.7
+        )
+        FetchContent_MakeAvailable(mimalloc)
+    endif()
 endif()
